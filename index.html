@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mondkolonie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{
+  --chassis:#1f201e;--panel:#c4c6b9;--raise:#d6d8cd;--ink:#1c1d1a;--mute:#585a50;--line:#8c8e82;
+  --or:#e8571b;--lamp:#ff9a2e;--win:#000;--wink:#ecebe3;--r:#a6342a;--b:#1f1f21;--g:#2f7a52;
+  --cond:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;
+  color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#34362f;--raise:#41433b;--ink:#e6e6dc;--mute:#a4a698;--line:#5b5d52}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;height:100%;background:var(--chassis);color:var(--ink);font-family:var(--body);line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:baseline;gap:24px;padding:8px 16px 0;background:var(--chassis);color:var(--wink)}
+.ttl{font-family:var(--cond);font-weight:700;font-size:1.6rem;letter-spacing:.02em}
+.tabs{display:flex;gap:18px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:#a3a498;padding:4px 2px;font-family:var(--cond);font-weight:700;font-size:1.2rem}
+.tab.on{color:var(--wink);border-color:var(--or)}
+.tdust{margin-left:auto;font-family:var(--cond);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cols{flex:1;min-height:0;display:grid;gap:4px;margin-top:8px;grid-template-columns:minmax(210px,.75fr) minmax(300px,1.3fr) minmax(290px,1fr)}
+.col{overflow-y:auto;padding:14px 16px;background:var(--panel)}
+h2{font-family:var(--cond);font-size:1.25rem;font-weight:700;margin:0 0 10px;padding-bottom:3px;border-bottom:2px solid var(--ink)}
+.mut{color:var(--mute)}
+.center{background:var(--win);color:var(--wink);display:flex;flex-direction:column;align-items:center;text-align:center;
+  background-image:radial-gradient(1px 1px at 22px 34px,#fff,transparent),radial-gradient(1px 1px at 120px 90px,#cfcfc6,transparent),radial-gradient(1.5px 1.5px at 190px 20px,#fff,transparent),radial-gradient(1px 1px at 70px 150px,#aaa,transparent);background-size:220px 180px}
+.cnt b{display:block;font-family:var(--cond);font-weight:700;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1;font-variant-numeric:tabular-nums}
+.cnt span{color:#a9a89e;font-size:.95rem}
+.moonwrap{position:relative;width:min(330px,72vw);aspect-ratio:1;margin:30px auto 28px}
+.mine{position:absolute;inset:0;border:0;border-radius:50%;transition:transform .06s;
+ background:radial-gradient(circle at 62% 28%,rgba(0,0,0,.24) 0 6%,rgba(255,255,255,.14) 6% 7%,transparent 7.4%),radial-gradient(circle at 26% 58%,rgba(0,0,0,.2) 0 10%,rgba(255,255,255,.12) 10% 11%,transparent 11.4%),radial-gradient(circle at 66% 72%,rgba(0,0,0,.2) 0 7%,rgba(255,255,255,.1) 7% 8%,transparent 8.4%),radial-gradient(circle at 40% 24%,rgba(0,0,0,.16) 0 4%,transparent 4.4%),radial-gradient(circle at 30% 26%,#dcdbd4,#a09f99 46%,#5a5954 78%,#2b2a27);
+ box-shadow:inset -30px -20px 60px rgba(0,0,0,.6)}
+.mine:active{transform:scale(.985)}
+.fl{position:absolute;pointer-events:none;font-family:var(--cond);font-weight:700;font-size:1.5rem;color:var(--wink);text-shadow:0 1px 3px #000;animation:up .9s forwards;z-index:2}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.ticker{width:100%;max-width:360px;min-height:3.4em;margin-top:6px;padding-top:8px;border-top:1px solid #4a4a45;text-align:left;font-size:.9rem;color:inherit}
+.stage b{font-family:var(--cond);font-size:1.5rem}
+.prog{height:6px;background:var(--line);margin:6px 0 3px}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 14px}
+.plot{aspect-ratio:1;border:1px solid var(--line);border-radius:2px;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:1.05rem;
+  background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(0,0,0,.07) 4px 5px),var(--raise)}
+.plot.built{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.row b{font-family:var(--cond);font-size:1.15rem}
+.btn{width:100%;margin-top:12px;padding:10px;border:0;border-radius:2px;background:var(--ink);color:var(--panel);font-family:var(--cond);font-weight:700;font-size:1.15rem}
+.btn:disabled{opacity:.35;cursor:default}
+.reset{margin-top:14px;background:none;border:0;padding:0;color:var(--mute);font-size:.82rem;text-decoration:underline}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:18px}
+.tile{text-align:left;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:var(--raise);opacity:.6}
+.tile b{display:block;font-family:var(--cond);font-size:1.05rem;line-height:1.1}
+.tile small{color:var(--mute)}
+.tile.ok{opacity:1;border-color:var(--ink);box-shadow:inset 4px 0 0 var(--or)}
+.amt{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.amt span{margin-right:6px}
+.amt button{flex:1;padding:3px;border:1px solid var(--line);border-radius:2px;background:var(--raise);font-weight:600}
+.amt button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.item{display:grid;grid-template-columns:10px 36px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none}
+.item:hover{background:var(--raise)}
+.lamp{width:9px;height:9px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.item:not(.off) .lamp{background:var(--lamp);box-shadow:0 0 7px var(--lamp)}
+.cd{font-family:var(--cond);font-weight:700;font-size:.95rem;text-align:center;padding:2px 0;border:1.5px solid var(--ink)}
+.nm b{display:block;font-family:var(--cond);font-weight:700;font-size:1.3rem;line-height:1.1}
+.pc{font-size:.85rem;color:var(--mute)}
+.own{font-family:var(--cond);font-weight:700;font-size:2rem;color:var(--mute)}
+.item.off .nm{opacity:.6}
+.casino{flex:1;min-height:0;overflow-y:auto;margin-top:8px;background:var(--panel);padding:16px max(16px,calc((100% - 760px)/2))}
+.wheelbox{position:relative;width:min(290px,72vw);aspect-ratio:1;margin:24px auto 14px}
+.pointer{position:absolute;left:50%;top:-14px;margin-left:-9px;border:9px solid transparent;border-top:16px solid var(--or);border-bottom:0;z-index:2}
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;border:8px solid #77796e;transition:transform 4.5s cubic-bezier(.12,.6,.1,1)}
+.wheel span{position:absolute;left:50%;top:0;width:26px;height:50%;margin-left:-13px;padding-top:4px;transform-origin:50% 100%;text-align:center;font-family:var(--cond);font-weight:700;font-size:.82rem;line-height:1;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.hub{position:absolute;inset:33%;border-radius:50%;display:grid;place-items:center;background:var(--win);color:var(--wink);border:3px solid #77796e;font-family:var(--cond);font-weight:700;font-size:2rem}
+.hub.r{background:var(--r)}.hub.b{background:var(--b)}.hub.g{background:var(--g)}
+.hist{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:26px}
+.chip{min-width:28px;padding:1px 6px;border-radius:2px;text-align:center;font-family:var(--cond);font-weight:700;font-size:1rem;color:#fff}
+.chip.r,.nb.r{background:var(--r)}.chip.b,.nb.b{background:var(--b)}.chip.g,.nb.g{background:var(--g)}
+.betrow{display:flex;gap:4px;margin-bottom:14px}
+.betrow input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--raise);color:var(--ink);font:inherit;font-size:1.1rem}
+.betrow button{padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:var(--raise);font-weight:600}
+.bets{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px;margin-bottom:8px}
+.bb,.nb{border:1px solid var(--line);border-radius:2px;background:var(--raise);padding:8px 4px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.nb{padding:6px 0;font-family:var(--cond);font-size:1rem;color:#fff;border-color:transparent}
+.bb.on,.nb.on{outline:3px solid var(--or);outline-offset:-1px}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media(max-width:820px){
+ html,body{height:auto}.app{height:auto}.cols{display:flex;flex-direction:column}
+ .col{overflow:visible}.center{order:1}.col:last-child{order:2}.left{order:3}
+}
+@media(prefers-reduced-motion:reduce){.fl{animation-duration:.01s}.wheel{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span class="ttl">Mondkolonie</span><nav class="tabs"><button class="tab on" data-t="game">Kolonie</button><button class="tab" data-t="casino">Casino</button></nav><b class="tdust" id="tDust">0 Staub</b></div>
+  <div class="cols" id="game">
+
+    <section class="col left">
+      <h2>Kolonie</h2>
+      <div class="stage"><span class="mut">Stufe:</span> <b id="stage"></b></div>
+      <div class="prog"><i id="pbar"></i></div>
+      <small class="mut" id="ptxt"></small>
+      <div class="grid" id="grid"></div>
+      <div class="row"><span class="mut">Einwohner</span><b id="sPop">0</b></div>
+      <div class="row"><span class="mut">Insgesamt abgebaut</span><b id="sTot">0</b></div>
+      <button class="reset" id="reset">Neu starten</button>
+    </section>
+
+    <section class="col center">
+      <div class="cnt"><b id="sDust">0 Staub</b><span>pro Sekunde: <span id="sDps">0</span></span></div>
+      
+      <div class="moonwrap"><button class="mine" id="mine" aria-label="Mondstaub abbauen"></button></div>
+      
+      <div class="ticker" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="col">
+      <h2>Forschung</h2>
+      <div class="tiles" id="ups"></div>
+      <h2>Gebäude</h2>
+      <div class="amt"><span class="mut">Kaufen</span><button data-a="1" class="on">×1</button><button data-a="10">×10</button><button data-a="100">×100</button></div>
+      <div id="builds"></div>
+    </section>
+
+  </div>
+
+  <section class="casino" id="casino" hidden>
+    <div class="wheelbox"><div class="pointer"></div><div class="wheel" id="wheel"></div><div class="hub" id="hub">?</div></div>
+    <div class="hist" id="hist"></div>
+    <div class="ticker" id="cmsg" style="margin:10px auto">Setze auf eine Farbe, eine Gruppe oder eine einzelne Zahl. Gewinne zahlen ein Vielfaches deines Einsatzes aus.</div>
+    <h2 style="margin-top:14px">Einsatz in Staub</h2>
+    <div class="betrow"><input id="bet" type="number" min="1" step="1" value="10" inputmode="numeric" aria-label="Einsatz in Staub"><button data-q="half">½</button><button data-q="dbl">×2</button><button data-q="max">Alles</button></div>
+    <h2>Worauf setzt du?</h2>
+    <div class="bets" id="bets"></div>
+    <div class="nums" id="nums"></div>
+    <button class="btn" id="spin">Drehen</button>
+  </section>
+</div>
+
+<script>
+const GRID=35, KEY='mondkolonie-v1';
+const B=[
+ {id:'drill',n:'Bohrer',i:'BO',base:15,dps:1,pop:2,d:'Bohrt Staub aus dem Regolith'},
+ {id:'rover',n:'Staub-Rover',i:'RV',base:110,dps:6,pop:1,d:'Saugt autonom Staub auf'},
+ {id:'base',n:'Mondbasis',i:'MB',base:800,dps:35,pop:10,d:'Wohnmodule mit Bergbau-Team'},
+ {id:'fab',n:'Staubfabrik',i:'FB',base:5500,dps:190,pop:25,d:'Industrielle Verarbeitung'},
+ {id:'port',n:'Raumhafen',i:'RH',base:38000,dps:1000,pop:40,d:'Exportiert Staub im großen Stil'},
+ {id:'dome',n:'Stadtkuppel',i:'SK',base:260000,dps:6200,pop:150,d:'Eine ganze Stadt unter Glas'}
+];
+const U=[
+ {id:'u1',i:'🛠️',n:'Stahlschaufel',d:'Klickstärke ×2',c:40},
+ {id:'u3',i:'🔦',n:'Laserbohrer',d:'Bohrer fördern ×2',c:250},
+ {id:'u5',i:'☀️',n:'Solarpaneele',d:'Gesamte Produktion ×1,25',c:400},
+ {id:'u2',i:'🚜',n:'Mondbagger',d:'Klickstärke ×3',c:600},
+ {id:'u6',i:'🏗️',n:'Modulbau',d:'Mondbasen fördern ×2',c:1500},
+ {id:'u4',i:'🧠',n:'Rover-KI',d:'Staub-Rover fördern ×2',c:1800},
+ {id:'u7',i:'⚛️',n:'Fusionsreaktor',d:'Gesamte Produktion ×1,5',c:25000}
+];
+const ST=[[0,'Landeplatz'],[1,'Außenposten'],[6,'Forschungsstation'],[14,'Siedlung'],[24,'Mondstadt'],[35,'Mondmetropole']];
+const NEWS=['Erste Mondkartoffel geerntet, schmeckt nach Staub.','Die Erde fragt nach mehr Staub. Niemand weiß, wofür.','Rover Nr. 4 fährt im Kreis und ist glücklich.','Einwohner beschweren sich über fehlende Wolken.','Analysten ratlos: Staubpreis schwankt schon wieder.','Bohrer entdeckt Käse. Leider nur Regolith.','Astronauten gründen Fußballverein, Ball fliegt zu weit.'];
+const BM=Object.fromEntries(B.map(b=>[b.id,b]));
+const $=id=>document.getElementById(id);
+const fresh=()=>({dust:0,credits:0,total:0,plots:Array(GRID).fill(null),up:{},pend:0,ts:Date.now()});
+let s=fresh(), amt=1, autoT=0, priceT=0, last=performance.now(), lastSay=0, newsI=0;
+
+function f(n){
+  if(n<1000) return (n<10&&n%1)?n.toFixed(1).replace('.',','):Math.floor(n).toLocaleString('de-DE');
+  const u=['Tsd.','Mio.','Mrd.','Bio.'];let i=-1;
+  while(n>=1000&&i<3){n/=1000;i++}
+  return n.toFixed(n<10?2:n<100?1:0).replace('.',',')+' '+u[i];
+}
+const cnt=id=>s.plots.filter(p=>p===id).length;
+const built=()=>s.plots.filter(Boolean).length;
+const free=()=>GRID-built();
+const costN=(b,n)=>{let c=0,k=cnt(b.id);for(let i=0;i<n;i++)c+=Math.ceil(b.base*Math.pow(1.15,k+i));return c};
+function mult(id){let m=1;if(id==='drill'&&s.up.u3)m*=2;if(id==='rover'&&s.up.u4)m*=2;if(id==='base'&&s.up.u6)m*=2;return m}
+function dps(){let t=0;for(const b of B)t+=cnt(b.id)*b.dps*mult(b.id);return t*(s.up.u7?1.5:1)*(s.up.u5?1.25:1)}
+const cpc=()=>(s.up.u1?2:1)*(s.up.u2?3:1);
+const pr=()=>s.price*(s.up.u6?1.25:1);
+const pop=()=>B.reduce((a,b)=>a+cnt(b.id)*b.pop,0);
+const stageOf=n=>{let r=ST[0][1];for(const [k,v] of ST)if(n>=k)r=v;return r};
+const say=t=>{$('msg').textContent=t;lastSay=Date.now()};
+
+
+const plotEls=[];
+for(let i=0;i<GRID;i++){const el=document.createElement('div');el.className='plot';$('grid').appendChild(el);plotEls.push(el)}
+
+const bEls={};
+B.forEach(b=>{
+  const el=document.createElement('button');el.className='item';
+  el.innerHTML='<span class="lamp"></span><span class="cd">'+b.i+'</span><span class="nm"><b>'+b.n+'</b><span class="pc"></span></span><span class="own"></span>';
+  el.onclick=()=>buy(b);
+  el.onmouseenter=()=>say(b.n+': '+b.d+' (+'+f(b.dps)+' Staub/s pro Stück)');
+  $('builds').appendChild(el);bEls[b.id]=el;
+});
+const uEls={};
+U.forEach(u=>{
+  const el=document.createElement('button');el.className='tile';el.innerHTML='<b>'+u.n+'</b><small>'+f(u.c)+' Staub</small>';el.setAttribute('aria-label',u.n);
+  const info=()=>say(u.n+': '+u.d+' – '+f(u.c)+' Staub');
+  el.onmouseenter=info;
+  el.onclick=()=>{
+    if(s.up[u.id])return;
+    if(s.dust>=u.c){s.dust-=u.c;s.up[u.id]=1;say(u.n+' erforscht.');update()}else info();
+  };
+  $('ups').appendChild(el);uEls[u.id]=el;
+});
+document.querySelectorAll('.amt button').forEach(el=>el.onclick=()=>{
+  amt=+el.dataset.a;document.querySelectorAll('.amt button').forEach(x=>x.classList.toggle('on',x===el));update();
+});
+
+function buy(b){
+  const n=Math.min(amt,free());
+  if(!n){say('Alle Felder sind bebaut.');return}
+  const c=costN(b,n);
+  if(s.dust<c){say('Zu wenig Staub: '+f(c)+' nötig.');return}
+  const before=stageOf(built());
+  s.dust-=c;
+  for(let i=0,k=0;i<GRID&&k<n;i++)if(!s.plots[i]){s.plots[i]=b.id;k++}
+  const after=stageOf(built());
+  if(!free()) say('Mondmetropole gegründet! Der ganze Mond gehört dir.');
+  else if(after!==before) say('Neue Stufe erreicht: '+after+'!');
+  else say(n+'× '+b.n+' gebaut.');
+  update();
+}
+
+function update(){
+  const n=built();
+  $('sDust').textContent=f(Math.floor(s.dust))+' Staub';
+  $('tDust').textContent=f(Math.floor(s.dust))+' Staub';
+  $('sDps').textContent=f(dps());
+  $('sPop').textContent=f(pop());
+  $('sTot').textContent=f(Math.floor(s.total));
+  if(!$('casino').hidden)cUpdate();
+  $('stage').textContent=stageOf(n);
+  $('pbar').style.width=(n/GRID*100)+'%';
+  $('ptxt').textContent=n+' von '+GRID+' Feldern bebaut';
+  for(let i=0;i<GRID;i++){
+    const el=plotEls[i],p=s.plots[i]||'';
+    if((el.dataset.p||'')!==p){el.dataset.p=p;el.className='plot'+(p?' built':'');el.textContent=p?BM[p].i:'';el.title=p?BM[p].n:''}
+  }
+  const m=Math.min(amt,free());
+  B.forEach(b=>{
+    const el=bEls[b.id],c=costN(b,m||1);
+    el.querySelector('.pc').textContent=m?f(c)+' Staub'+(m>1?' für '+m:''):'Keine freien Felder';
+    el.querySelector('.own').textContent=cnt(b.id)||'';
+    el.classList.toggle('off',!m||s.dust<c);
+  });
+  U.forEach(u=>{const el=uEls[u.id];el.hidden=!!s.up[u.id];el.classList.toggle('ok',s.dust>=u.c)});
+}
+
+$('mine').addEventListener('click',e=>{
+  const c=cpc();s.dust+=c;s.total+=c;
+  const sp=document.createElement('span'),r=$('mine').getBoundingClientRect();
+  sp.className='fl';sp.textContent='+'+f(c);
+  sp.style.left=(e.detail?e.clientX-r.left:r.width/2)+'px';
+  sp.style.top=(e.detail?e.clientY-r.top:r.height/2)+'px';
+  $('mine').appendChild(sp);setTimeout(()=>sp.remove(),900);
+  update();
+});
+document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===el));
+  $('game').hidden=el.dataset.t!=='game';$('casino').hidden=el.dataset.t!=='casino';update();
+});
+let rc=0;
+$('reset').onclick=function(){
+  if(!rc){rc=1;this.textContent='Wirklich löschen? Nochmal klicken';setTimeout(()=>{rc=0;this.textContent='Neu starten'},3000);return}
+  rc=0;this.textContent='Neu starten';
+  try{localStorage.removeItem(KEY)}catch(e){}
+  s=fresh();say('Neuer Start. Klicke auf den Mond und baue deinen ersten Bohrer.');update();
+};
+
+function save(){s.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.plots)&&o.plots.length===GRID){s=Object.assign(fresh(),o);s.dust+=(s.credits||0)+(s.pend||0);s.credits=0;s.pend=0;
+      const away=Math.min((Date.now()-(s.ts||Date.now()))/1000,7200),g=dps()*away*.5;
+      if(g>=1){s.dust+=g;say('Willkommen zurück! In deiner Abwesenheit wurden '+f(Math.floor(g))+' Staub gesammelt.');return}
+      return;
+    }}
+  }catch(e){}
+  say('Klicke auf den Mond. Der Staub landet sofort auf deinem Konto. Baue damit deinen ersten Bohrer.');
+}
+
+/* Casino: Mond-Roulette */
+const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const col=n=>n===0?'g':RED.has(n)?'r':'b';
+const HEX={r:'#a6342a',b:'#1f1f21',g:'#2f7a52'};
+const SEG=360/37;
+const BETS=[
+ {k:'r',n:'Rot',m:2,w:n=>col(n)==='r'},{k:'b',n:'Schwarz',m:2,w:n=>col(n)==='b'},
+ {k:'e',n:'Gerade',m:2,w:n=>n>0&&n%2===0},{k:'o',n:'Ungerade',m:2,w:n=>n%2===1},
+ {k:'l',n:'1–18',m:2,w:n=>n>=1&&n<=18},{k:'h',n:'19–36',m:2,w:n=>n>=19},
+ {k:'d1',n:'1–12',m:3,w:n=>n>=1&&n<=12},{k:'d2',n:'13–24',m:3,w:n=>n>=13&&n<=24},{k:'d3',n:'25–36',m:3,w:n=>n>=25}
+];
+for(let i=0;i<=36;i++)BETS.push({k:'n'+i,n:'Zahl '+i,m:36,w:n=>n===i,num:i});
+const BK=Object.fromEntries(BETS.map(b=>[b.k,b]));
+let cur='r',spinning=false,rot=0;
+$('wheel').style.background='conic-gradient('+ORD.map((n,i)=>HEX[col(n)]+' '+i*SEG+'deg '+(i+1)*SEG+'deg').join(',')+')';
+ORD.forEach((n,i)=>{const l=document.createElement('span');l.textContent=n;l.style.transform='rotate('+((i+.5)*SEG)+'deg)';$('wheel').appendChild(l)});
+BETS.forEach(b=>{
+  const el=document.createElement('button');el.dataset.k=b.k;
+  if(b.num!==undefined){el.textContent=b.num;el.className='nb '+col(b.num);$('nums').appendChild(el)}
+  else{el.textContent=b.n+' ×'+b.m;el.className='bb';$('bets').appendChild(el)}
+  el.onclick=()=>{if(!spinning){cur=b.k;cUpdate()}};
+});
+const betAmt=()=>Math.floor(+$('bet').value)||0;
+document.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{
+  const v=betAmt(),m=Math.floor(s.dust),q=el.dataset.q;
+  $('bet').value=Math.max(1,Math.min(m,q==='half'?Math.floor(v/2):q==='dbl'?v*2:m));cUpdate();
+});
+$('bet').oninput=cUpdate;
+function cUpdate(){
+  document.querySelectorAll('#bets button,#nums button').forEach(el=>el.classList.toggle('on',el.dataset.k===cur));
+  const b=BK[cur],a=betAmt();
+  $('spin').textContent=spinning?'Das Rad dreht sich …':'Drehen: '+f(a)+' Staub auf '+b.n+' (×'+b.m+')';
+  $('spin').disabled=spinning||a<1||a>Math.floor(s.dust);
+}
+$('spin').onclick=()=>{
+  const bet=betAmt(),b=BK[cur];
+  if(spinning||bet<1||bet>Math.floor(s.dust))return;
+  spinning=true;s.dust-=bet;
+  const n=Math.floor(Math.random()*37),idx=ORD.indexOf(n),win=b.w(n)?bet*b.m:0;
+  s.pend=win;
+  const cu=((rot%360)+360)%360,tg=(360-(idx+.5)*SEG)%360;
+  rot+=1800+((tg-cu)+360)%360;
+  $('wheel').style.transform='rotate('+rot+'deg)';
+  $('hub').textContent='…';$('hub').className='hub';
+  $('cmsg').textContent='Nichts geht mehr …';
+  update();
+  setTimeout(()=>{
+    s.dust+=s.pend;s.pend=0;spinning=false;
+    $('hub').textContent=n;$('hub').className='hub '+col(n);
+    const c=document.createElement('span');c.className='chip '+col(n);c.textContent=n;$('hist').prepend(c);
+    while($('hist').children.length>12)$('hist').lastChild.remove();
+    $('cmsg').textContent=win?'Treffer '+n+'! Gewonnen: +'+f(win-bet)+' Staub':'Die Kugel fällt auf '+n+'. Verloren: −'+f(bet)+' Staub';
+    update();
+  },4600);
+};
+
+load();update();
+setInterval(()=>{
+  const now=performance.now(),dt=Math.min((now-last)/1000,5);last=now;
+  const p=dps()*dt;s.dust+=p;s.total+=p;
+    if(Date.now()-lastSay>10000){$('msg').textContent='Nachrichten: '+NEWS[newsI++%NEWS.length];lastSay=Date.now()}
+  update();
+},100);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script>
+</body>
+</html>
